@@ -1,0 +1,76 @@
+# CI – Validation du projet à chaque push / pull request
+name: CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+
+      - name: Install dependencies (légères)
+        run: |
+          python -m pip install --upgrade pip
+          pip install pandas numpy dvc[gdrive] pyyaml
+
+      - name: Vérifier la structure du projet
+        run: |
+          test -f docker-compose.yml
+          test -f backend/train.py
+          test -f backend/main.py
+          test -f frontend/app.py
+          test -f dvc.yaml
+          test -f params.yaml
+          echo "Structure OK"
+
+      - name: Vérifier le schéma des données (si présentes)
+        run: |
+          if [ -f backend/data/processed/train.csv ]; then
+            python - << 'PY'
+          import pandas as pd
+          df = pd.read_csv("backend/data/processed/train.csv", nrows=5)
+          required = [
+              "energie_totale_consommee", "poste", "heure_locale",
+              "energie_lag_1h", "energie_lag_24h",
+              "energie_roll_mean_3h", "consommation_par_client"
+          ]
+          missing = [c for c in required if c not in df.columns]
+          if missing:
+              raise SystemExit(f"Colonnes manquantes : {missing}")
+          print("Schéma train.csv OK –", len(df.columns), "colonnes")
+          print("Features lags/rolling présentes")
+          PY
+          else
+            echo "train.csv absent (normal si DVC pull non fait) – skip"
+          fi
+
+      - name: Valider params.yaml
+        run: |
+          python - << 'PY'
+          import yaml
+          with open("params.yaml") as f:
+              p = yaml.safe_load(f)
+          assert "automl" in p
+          assert "target" in p
+          print("params.yaml valide :", p)
+          PY
+
+      - name: Lint basique des scripts Python
+        run: |
+          python -m py_compile backend/train.py
+          python -m py_compile backend/main.py
+          python -m py_compile backend/utils/data_processing.py
+          python -m py_compile backend/scripts/feature_engineering.py
+          python -m py_compile frontend/app.py
+          echo "Syntaxe Python OK"

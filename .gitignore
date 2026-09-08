@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Données brutes et artefacts d'exécution
+backend/data/raw/
+*.h2o
+mlflow_data/
+mlruns/
+mlflow.db
+metrics.json
+
+# Cache DVC (ne jamais committer)
+.dvc/tmp/
+.dvc/cache/
+.dvc/tmp
+.dvc/cache
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+*.log
+
+# Docker
+.dockerignore
