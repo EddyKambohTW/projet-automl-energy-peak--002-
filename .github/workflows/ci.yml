@@ -32,39 +32,27 @@ jobs:
           test -f frontend/app.py
           test -f dvc.yaml
           test -f params.yaml
-          echo "Structure OK"
+          echo "✅ Structure du projet OK"
 
-      - name: Vérifier le schéma des données (si présentes)
-        run: |
-          if [ -f backend/data/processed/train.csv ]; then
-            python - << 'PY'
-          import pandas as pd
-          df = pd.read_csv("backend/data/processed/train.csv", nrows=5)
-          required = [
-              "energie_totale_consommee", "poste", "heure_locale",
-              "energie_lag_1h", "energie_lag_24h",
-              "energie_roll_mean_3h", "consommation_par_client"
-          ]
-          missing = [c for c in required if c not in df.columns]
-          if missing:
-              raise SystemExit(f"Colonnes manquantes : {missing}")
-          print("Schéma train.csv OK –", len(df.columns), "colonnes")
-          print("Features lags/rolling présentes")
-          PY
-          else
-            echo "train.csv absent (normal si DVC pull non fait) – skip"
-          fi
+      # (Optionnel) Si vous voulez valider les VRAIES données, décommentez ces lignes :
+      # - name: DVC Pull (récupérer les vraies données)
+      #   run: dvc pull
+      #   env:
+      #     GDRIVE_CREDENTIALS_DATA: ${{ secrets.GDRIVE_CREDENTIALS_DATA }}
+
+      - name: Vérifier le schéma des données
+        run: python backend/scripts/validate_schema.py
 
       - name: Valider params.yaml
         run: |
-          python - << 'PY'
-          import yaml
-          with open("params.yaml") as f:
+          python -c "
+          import yaml, sys
+          with open('params.yaml') as f:
               p = yaml.safe_load(f)
-          assert "automl" in p
-          assert "target" in p
-          print("params.yaml valide :", p)
-          PY
+          assert 'automl' in p, 'Clé automl manquante'
+          assert 'target' in p, 'Clé target manquante'
+          print('✅ params.yaml valide')
+          "
 
       - name: Lint basique des scripts Python
         run: |
@@ -73,4 +61,4 @@ jobs:
           python -m py_compile backend/utils/data_processing.py
           python -m py_compile backend/scripts/feature_engineering.py
           python -m py_compile frontend/app.py
-          echo "Syntaxe Python OK"
+          echo "✅ Syntaxe Python OK"

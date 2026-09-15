@@ -105,13 +105,40 @@ def main():
         model_uri = mlflow.get_artifact_uri("model")
         print(f"Best model saved at: {model_uri}")
 
-        # Leaderboard
+        # Leaderboard with R2 column added
         lb = get_leaderboard(aml, extra_columns="ALL").as_data_frame()
+        
+        # Add R2 column to leaderboard by extracting from each model
+        r2_scores = []
+        for model_id in lb['model_id']:
+            try:
+                model = h2o.get_model(model_id)
+                r2 = model.r2()
+                r2_scores.append(r2 if r2 is not None else float('nan'))
+            except Exception as e:
+                print(f"Warning: Could not get R2 for model {model_id}: {e}")
+                r2_scores.append(float('nan'))
+        
+        lb['r2'] = r2_scores
+        
+        # Reorder columns to put r2 near other metrics
+        cols = lb.columns.tolist()
+        if 'r2' in cols:
+            # Insert r2 after mae if it exists, otherwise after mse
+            if 'mae' in cols:
+                idx = cols.index('mae') + 1
+            elif 'mse' in cols:
+                idx = cols.index('mse') + 1
+            else:
+                idx = len(cols) - 1
+            cols.insert(idx, cols.pop(cols.index('r2')))
+            lb = lb[cols]
+        
         with tempfile.TemporaryDirectory() as tmp:
             lb_path = os.path.join(tmp, "leaderboard.csv")
             lb.to_csv(lb_path, index=False)
             mlflow.log_artifact(lb_path, artifact_path="model")
-        print("Leaderboard logged as MLflow artifact.")
+        print("Leaderboard with R2 logged as MLflow artifact.")
 
     # Register + set alias
     registered = mlflow.register_model(
