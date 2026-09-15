@@ -1,13 +1,4 @@
 [core]
-    remote = gdrive_remote
-    autostage = true
-
-['remote "gdrive_remote"']
-    url = gdrive://1kKHU1U2a8sm7Xbhnq2l5A97NxQ8s5THd
-    # Instructions :
-    # 1. Créez un dossier sur Google Drive
-    # 2. Ouvrez-le → l'URL ressemble à :
-    #    https://drive.google.com/drive/folders/1aBcDeFgHiJkLmNoPqRsTuVwXyZ
-    # 3. Copiez la partie après /folders/  →  c'est VOTRE_FOLDER_ID_ICI
-    # 4. Remplacez la ligne url ci-dessus
-    # 5. Puis lancez : dvc remote modify gdrive_remote gdrive_use_service_account false
+    remote = mondataremote
+['remote "mondataremote"']
+    url = gdrive://1ShBxazjolg3RhmMKeiKIw0CJMAdKzye7

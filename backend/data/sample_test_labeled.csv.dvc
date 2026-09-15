@@ -1,4 +1,0 @@
-outs:
-- md5: 22222222222222222222222222222222
-  size: 48000
-  path: sample_test_labeled.csv

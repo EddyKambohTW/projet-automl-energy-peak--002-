@@ -1,4 +1,3 @@
 outs:
-- md5: 11111111111111111111111111111111
-  size: 45000
+- md5: cf429ac7e9cc7366e08319443485a28e
   path: sample_test.csv

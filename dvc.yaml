@@ -12,4 +12,4 @@ stages:
       - metrics.json:
           cache: false
     params:
-      - params.yaml:
+      - params.yaml
