@@ -29,10 +29,9 @@ jobs:
           GDRIVE_CREDENTIALS_DATA: ${{ secrets.GDRIVE_CREDENTIALS_DATA }}
         run: |
           if [ -n "$GDRIVE_CREDENTIALS_DATA" ]; then
-            mkdir -p .dvc
             echo "$GDRIVE_CREDENTIALS_DATA" > /tmp/gdrive_creds.json
-            dvc remote modify gdrive_remote gdrive_use_service_account true
-            dvc remote modify gdrive_remote gdrive_service_account_json_file_path /tmp/gdrive_creds.json
+            dvc remote modify --local mondataremote gdrive_use_service_account true
+            dvc remote modify --local mondataremote gdrive_service_account_json_file_path /tmp/gdrive_creds.json
             dvc pull -v || echo "dvc pull a échoué (remote peut-être non configuré)"
           else
             echo "Secret GDRIVE_CREDENTIALS_DATA absent – on utilise les données déjà dans le repo"
