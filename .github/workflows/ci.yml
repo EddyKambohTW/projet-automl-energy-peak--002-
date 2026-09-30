@@ -22,7 +22,7 @@ jobs:
       - name: Install dependencies (légères)
         run: |
           python -m pip install --upgrade pip
-          pip install pandas numpy dvc[gdrive] pyyaml
+          pip install pandas numpy dvc[gdrive] pyyaml "cryptography<44" "pyOpenSSL>=24,<=24.2.1"  # pydrive2 incompatible avec cryptography>=44
 
       - name: Vérifier la structure du projet
         run: |
