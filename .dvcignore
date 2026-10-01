@@ -1,4 +1,3 @@
 # Ajoutez ici les fichiers/dossiers à ignorer par DVC
-backend/data/raw/
 **/__pycache__/
 *.pyc

@@ -11,8 +11,7 @@ venv/
 dist/
 build/
 
-# Données brutes et artefacts d'exécution
-backend/data/raw/
+# Artefacts d'exécution (les données brutes sont suivies par DVC)
 *.h2o
 mlflow_data/
 mlruns/

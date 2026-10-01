@@ -7,7 +7,9 @@ stages:
       - backend/data/processed/train.csv
       - backend/utils/data_processing.py
     outs:
-      - backend/data/processed/train_col_types.json
+      # Versionné dans git (lu par l'API à l'inférence) : pas de cache DVC
+      - backend/data/processed/train_col_types.json:
+          cache: false
     metrics:
       - metrics.json:
           cache: false
