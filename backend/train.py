@@ -12,21 +12,41 @@ import h2o
 import mlflow
 import mlflow.h2o
 import pandas as pd
+import yaml
 from h2o.automl import H2OAutoML
 from h2o.automl import get_leaderboard
 from mlflow.tracking import MlflowClient
 
 
+def load_params():
+    """Load params.yaml: PARAMS_PATH, then ./params.yaml (Docker), then ../params.yaml (dvc repro)."""
+    candidates = [os.getenv("PARAMS_PATH"), "params.yaml", os.path.join("..", "params.yaml")]
+    for path in candidates:
+        if path and os.path.exists(path):
+            print(f"Loading parameters from {path}")
+            with open(path) as fp:
+                return yaml.safe_load(fp) or {}
+    print("params.yaml not found, using defaults")
+    return {}
+
+
 def main():
+    # Priority: CLI argument > environment variable > params.yaml > default
+    params = load_params()
+    automl = params.get("automl", {})
+
     parser = argparse.ArgumentParser()
-    parser.add_argument("--target", type=str, default="energie_totale_consommee")
-    parser.add_argument("--models", type=int, default=int(os.getenv("AUTOML_MAX_MODELS", "10")))
-    parser.add_argument("--runtime", type=int, default=int(os.getenv("AUTOML_MAX_RUNTIME_SECS", "300")))
-    parser.add_argument("--sample_frac", type=float, default=float(os.getenv("AUTOML_SAMPLE_FRAC", "0.5")))
+    parser.add_argument("--target", type=str, default=params.get("target", "energie_totale_consommee"))
+    parser.add_argument("--models", type=int,
+                        default=int(os.getenv("AUTOML_MAX_MODELS", automl.get("max_models", 10))))
+    parser.add_argument("--runtime", type=int,
+                        default=int(os.getenv("AUTOML_MAX_RUNTIME_SECS", automl.get("max_runtime_secs", 300))))
+    parser.add_argument("--sample_frac", type=float,
+                        default=float(os.getenv("AUTOML_SAMPLE_FRAC", automl.get("sample_frac", 0.5))))
     args = parser.parse_args()
 
-    model_name = os.getenv("MODEL_NAME", "energy-consumption-automl")
-    model_alias = os.getenv("MODEL_ALIAS", "champion")
+    model_name = os.getenv("MODEL_NAME", params.get("model_name", "energy-consumption-automl"))
+    model_alias = os.getenv("MODEL_ALIAS", params.get("model_alias", "champion"))
     tracking_uri = os.getenv("MLFLOW_TRACKING_URI", "http://localhost:5000")
 
     print(f"MLflow tracking URI: {tracking_uri}")

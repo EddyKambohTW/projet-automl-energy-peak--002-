@@ -232,13 +232,15 @@ Fichier `params.yaml` :
 automl:
   max_models: 10          # Nombre max de modèles essayés
   max_runtime_secs: 300   # Budget temps (secondes)
-  sample_frac: 0.5        # Fraction des données utilisées (accélérer les tests)
+  sample_frac: 1          # Fraction des données utilisées (< 1 pour accélérer les tests)
 target: energie_totale_consommee
 model_name: energy-consumption-automl
 model_alias: champion
 ```
 
 Modifiez ces valeurs puis relancez `dvc repro` ou `docker compose up --build`.
+
+`train.py` lit ce fichier (monté dans le conteneur `trainer`). Ordre de priorité : argument CLI > variable d'environnement (`AUTOML_MAX_MODELS`, `AUTOML_MAX_RUNTIME_SECS`, `AUTOML_SAMPLE_FRAC`, `MODEL_NAME`, `MODEL_ALIAS`) > `params.yaml` > valeur par défaut.
 
 ---
 

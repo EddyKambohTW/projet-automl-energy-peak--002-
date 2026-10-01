@@ -44,17 +44,16 @@ services:
   trainer:
     build: ./backend
     image: e2e-automl-energy-backend:latest
-    command: ["python", "train.py", "--target", "energie_totale_consommee"]
+    command: ["python", "train.py"]
+    # Paramètres AutoML lus depuis params.yaml (monté ci-dessous)
     environment:
       - MLFLOW_TRACKING_URI=http://mlflow:5000
-      - AUTOML_MAX_MODELS=10
-      - AUTOML_MAX_RUNTIME_SECS=300
-      - AUTOML_SAMPLE_FRAC=0.5
       - MODEL_NAME=energy-consumption-automl
       - MODEL_ALIAS=champion
     volumes:
       - mlflow_data:/mlflow
       - ./backend/data:/app/data
+      - ./params.yaml:/app/params.yaml:ro
     depends_on:
       mlflow:
         condition: service_healthy

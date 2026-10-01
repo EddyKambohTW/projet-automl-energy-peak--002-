@@ -3,7 +3,7 @@
 stages:
   train:
     wdir: backend
-    cmd: python train.py --target energie_totale_consommee
+    cmd: python train.py
     deps:
       - train.py
       - data/processed/train.csv
@@ -20,3 +20,5 @@ stages:
       - ../params.yaml:
           - automl
           - target
+          - model_name
+          - model_alias
