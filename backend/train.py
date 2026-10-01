@@ -100,6 +100,10 @@ def main():
         if hasattr(leader, "mean_residual_deviance"):
             mlflow.log_metric("mean_residual_deviance", leader.mean_residual_deviance())
 
+        # Metrics file tracked by DVC (dvc.yaml -> metrics.json)
+        with open("metrics.json", "w") as fp:
+            json.dump({"rmse": leader.rmse(), "mae": leader.mae(), "r2": leader.r2()}, fp, indent=2)
+
         # Log model
         mlflow.h2o.log_model(leader, artifact_path="model")
         model_uri = mlflow.get_artifact_uri("model")

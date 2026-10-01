@@ -1,17 +1,22 @@
 # Pipeline DVC - Étapes de reproduction du modèle
+# Les chemins sont relatifs à backend/ (train.py lit et écrit dans data/processed/)
 stages:
   train:
-    cmd: python backend/train.py --target energie_totale_consommee
+    wdir: backend
+    cmd: python train.py --target energie_totale_consommee
     deps:
-      - backend/train.py
-      - backend/data/processed/train.csv
-      - backend/utils/data_processing.py
+      - train.py
+      - data/processed/train.csv
+      - utils/data_processing.py
     outs:
       # Versionné dans git (lu par l'API à l'inférence) : pas de cache DVC
-      - backend/data/processed/train_col_types.json:
+      - data/processed/train_col_types.json:
           cache: false
     metrics:
+      # Écrit par train.py à la fin de l'entraînement
       - metrics.json:
           cache: false
     params:
-      - params.yaml
+      - ../params.yaml:
+          - automl
+          - target
