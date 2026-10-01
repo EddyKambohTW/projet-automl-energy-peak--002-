@@ -2,7 +2,7 @@
 automl:
   max_models: 10
   max_runtime_secs: 300
-  sample_frac: 1
+  sample_frac: 0.5
 target: energie_totale_consommee
 model_name: energy-consumption-automl
 model_alias: champion
