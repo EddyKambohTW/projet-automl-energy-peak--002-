@@ -33,3 +33,16 @@ Thumbs.db
 
 # Docker
 .dockerignore
+
+# Secrets et identifiants (ne jamais committer)
+.env
+.env.*
+!.env.example
+.dvc/config.local
+*credentials*.json
+*service-account*.json
+*service_account*.json
+client_secret*.json
+cle.json
+*.pem
+*.key
